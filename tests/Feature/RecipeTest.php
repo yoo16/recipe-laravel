@@ -27,6 +27,42 @@ class RecipeTest extends TestCase
         $this->actingAs(User::factory()->create())->get("/recipes/{$recipe->id}")->assertNotFound();
     }
 
+    public function test_recipe_pages_render_as_blade(): void
+    {
+        $user = User::factory()->create();
+        $recipe = $user->recipes()->create([
+            'title' => 'カレー',
+            'ingredients' => [['name' => '玉ねぎ', 'amount' => '1個']],
+            'steps' => ['炒める'],
+        ]);
+
+        $this->actingAs($user)->get('/recipes')->assertOk()->assertViewIs('recipes.index')->assertSee('カレー');
+        $this->actingAs($user)->get('/recipes/create')->assertOk()->assertViewIs('recipes.create');
+        $this->actingAs($user)->get("/recipes/{$recipe->id}")->assertOk()->assertSee('玉ねぎ')->assertSee('炒める');
+        $this->actingAs($user)->get("/recipes/{$recipe->id}/edit")->assertOk()->assertSee('玉ねぎ');
+        $this->actingAs($user)->get('/dashboard')->assertRedirect('/recipes');
+    }
+
+    public function test_recipe_can_be_updated_and_deleted(): void
+    {
+        $user = User::factory()->create();
+        $recipe = $user->recipes()->create([
+            'title' => 'カレー',
+            'ingredients' => [['name' => '玉ねぎ', 'amount' => '1個']],
+            'steps' => ['炒める'],
+        ]);
+
+        $this->actingAs($user)->put("/recipes/{$recipe->id}", [
+            'title' => 'ポークカレー',
+            'ingredients' => [['name' => '豚肉', 'amount' => '200g']],
+            'steps' => ['煮込む'],
+        ])->assertRedirect("/recipes/{$recipe->id}");
+        $this->assertSame('ポークカレー', $recipe->fresh()->title);
+
+        $this->actingAs($user)->delete("/recipes/{$recipe->id}")->assertRedirect('/recipes');
+        $this->assertNull($recipe->fresh());
+    }
+
     public function test_suggest_redirects_to_create_with_ai_draft(): void
     {
         config(['services.gemini.key' => 'test', 'services.gemini.mock' => false]);

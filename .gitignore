@@ -1,3 +1,4 @@
+docs/teaching/*
 *.log
 .DS_Store
 .env

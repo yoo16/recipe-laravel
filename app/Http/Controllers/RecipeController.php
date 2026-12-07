@@ -6,21 +6,20 @@ use App\Models\Recipe;
 use App\Services\GeminiRecipeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Inertia\Inertia;
 use Throwable;
 
 class RecipeController extends Controller
 {
     public function index(Request $request)
     {
-        return Inertia::render('Recipes/Index', [
+        return view('recipes.index', [
             'recipes' => $request->user()->recipes()->latest()->get(['id', 'title', 'description', 'cook_minutes', 'servings']),
         ]);
     }
 
     public function create(Request $request)
     {
-        return Inertia::render('Recipes/Create', [
+        return view('recipes.create', [
             'draft' => $request->session()->get('draft'),
         ]);
     }
@@ -36,14 +35,14 @@ class RecipeController extends Controller
     {
         $this->authorizeOwner($request, $recipe);
 
-        return Inertia::render('Recipes/Show', ['recipe' => $recipe]);
+        return view('recipes.show', ['recipe' => $recipe]);
     }
 
     public function edit(Request $request, Recipe $recipe)
     {
         $this->authorizeOwner($request, $recipe);
 
-        return Inertia::render('Recipes/Edit', ['recipe' => $recipe]);
+        return view('recipes.edit', ['recipe' => $recipe]);
     }
 
     public function update(Request $request, Recipe $recipe)
