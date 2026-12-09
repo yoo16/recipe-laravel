@@ -10,55 +10,49 @@ use Throwable;
 
 class RecipeController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        return view('recipes.index', [
-            'recipes' => $request->user()->recipes()->latest()->get(['id', 'title', 'description', 'cook_minutes', 'servings']),
+        return view('admin.recipes.index', [
+            'recipes' => Recipe::latest()->get(['id', 'title', 'description', 'cook_minutes', 'servings']),
         ]);
     }
 
     public function create(Request $request)
     {
-        return view('recipes.create', [
+        return view('admin.recipes.create', [
             'draft' => $request->session()->get('draft'),
         ]);
     }
 
     public function store(Request $request)
     {
-        $recipe = $request->user()->recipes()->create($this->validated($request));
+        $recipe = Recipe::create($this->validated($request));
 
-        return redirect()->route('recipes.show', $recipe);
+        return redirect()->route('admin.recipes.show', $recipe);
     }
 
-    public function show(Request $request, Recipe $recipe)
+    public function show(Recipe $recipe)
     {
-        $this->authorizeOwner($request, $recipe);
-
-        return view('recipes.show', ['recipe' => $recipe]);
+        return view('admin.recipes.show', ['recipe' => $recipe]);
     }
 
-    public function edit(Request $request, Recipe $recipe)
+    public function edit(Recipe $recipe)
     {
-        $this->authorizeOwner($request, $recipe);
-
-        return view('recipes.edit', ['recipe' => $recipe]);
+        return view('admin.recipes.edit', ['recipe' => $recipe]);
     }
 
     public function update(Request $request, Recipe $recipe)
     {
-        $this->authorizeOwner($request, $recipe);
         $recipe->update($this->validated($request));
 
-        return redirect()->route('recipes.show', $recipe);
+        return redirect()->route('admin.recipes.show', $recipe);
     }
 
-    public function destroy(Request $request, Recipe $recipe)
+    public function destroy(Recipe $recipe)
     {
-        $this->authorizeOwner($request, $recipe);
         $recipe->delete();
 
-        return redirect()->route('recipes.index');
+        return redirect()->route('admin.recipes.index');
     }
 
     /** キーワードから Gemini でレシピ案を生成し、新規作成フォームへ遷移する。 */
@@ -74,17 +68,12 @@ class RecipeController extends Controller
             return back()->withErrors(['keywords' => 'AI 生成に失敗しました。時間をおいて再度お試しください。']);
         }
 
-        return redirect()->route('recipes.create')->with('draft', $draft);
-    }
-
-    private function authorizeOwner(Request $request, Recipe $recipe): void
-    {
-        abort_unless($recipe->user_id === $request->user()->id, 404);
+        return redirect()->route('admin.recipes.create')->with('draft', $draft);
     }
 
     private function validated(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
             'servings' => ['nullable', 'integer', 'min:1', 'max:100'],
@@ -94,6 +83,16 @@ class RecipeController extends Controller
             'ingredients.*.amount' => ['nullable', 'string', 'max:100'],
             'steps' => ['required', 'array', 'min:1'],
             'steps.*' => ['required', 'string', 'max:1000'],
+            'is_published' => ['sometimes', 'boolean'],
+            'image' => ['nullable', 'image', 'max:4096'],
         ]);
+
+        $data['is_published'] = $request->boolean('is_published');
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $request->file('image')->store('recipes', 'public');
+        }
+        unset($data['image']);
+
+        return $data;
     }
 }

@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['title', 'description', 'servings', 'cook_minutes', 'ingredients', 'steps'])]
+#[Fillable(['title', 'description', 'servings', 'cook_minutes', 'ingredients', 'steps', 'is_published', 'image_path'])]
 class Recipe extends Model
 {
     protected function casts(): array
@@ -13,11 +13,12 @@ class Recipe extends Model
         return [
             'ingredients' => 'array',
             'steps' => 'array',
+            'is_published' => 'boolean',
         ];
     }
 
-    public function user()
+    public function scopePublished($query)
     {
-        return $this->belongsTo(User::class);
+        return $query->where('is_published', true);
     }
 }

@@ -5,7 +5,7 @@
 
     <div class="mx-auto max-w-3xl py-8 sm:px-6 lg:px-8">
         <div class="rounded-lg bg-white p-6 shadow-sm">
-            @include('recipes._form', ['action' => route('recipes.update', $recipe), 'method' => 'PUT'])
+            <x-recipe-form :recipe="$recipe" :action="route('admin.recipes.update', $recipe)" method="PUT" />
         </div>
     </div>
 </x-app-layout>

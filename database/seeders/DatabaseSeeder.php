@@ -15,11 +15,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // 認証は未導入。将来ログインを入れるときのためにテストユーザーだけ用意しておく。
+        User::where('email', 'test@example.com')->exists()
+            || User::factory()->create(['name' => 'Test User', 'email' => 'test@example.com']);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $this->call(RecipeSeeder::class);
     }
 }

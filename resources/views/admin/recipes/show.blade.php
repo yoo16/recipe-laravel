@@ -5,7 +5,7 @@
 
     <div class="mx-auto max-w-3xl space-y-6 py-8 sm:px-6 lg:px-8">
         <div class="rounded-lg bg-white p-6 shadow-sm">
-            @include('recipes._meta')
+            @include('admin.recipes._meta')
             @if ($recipe->description)
                 <p class="mt-2 text-gray-700">{{ $recipe->description }}</p>
             @endif
@@ -29,13 +29,13 @@
         </div>
 
         <div class="flex gap-3">
-            <a href="{{ route('recipes.edit', $recipe) }}" class="rounded bg-gray-800 px-4 py-2 text-sm text-white">編集</a>
-            <form method="POST" action="{{ route('recipes.destroy', $recipe) }}" onsubmit="return confirm('削除しますか？')">
+            <a href="{{ route('admin.recipes.edit', $recipe) }}" class="rounded bg-gray-800 px-4 py-2 text-sm text-white">編集</a>
+            <form method="POST" action="{{ route('admin.recipes.destroy', $recipe) }}" onsubmit="return confirm('削除しますか？')">
                 @csrf
                 @method('DELETE')
                 <button class="rounded bg-red-600 px-4 py-2 text-sm text-white">削除</button>
             </form>
-            <a href="{{ route('recipes.index') }}" class="px-4 py-2 text-sm text-gray-600">一覧へ</a>
+            <a href="{{ route('admin.recipes.index') }}" class="px-4 py-2 text-sm text-gray-600">一覧へ</a>
         </div>
     </div>
 </x-app-layout>

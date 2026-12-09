@@ -3,21 +3,21 @@
 ## 技術スタック
 
 - Laravel 13 / PHP 8.3 以上
-- Inertia + React（Breeze）/ Tailwind CSS / Vite
-- 認証: Breeze（セッション認証）。Sanctum は導入済みで、トークン API 用に `HasApiTokens` を User に付与
+- Blade / Tailwind CSS / Vite（Inertia・Breeze は使わない）
+- 認証: なし（Breeze は廃止。管理画面は当面、認証なしの Blade で進める。認証方式は後で決める）。Sanctum は導入済みで、`HasApiTokens` を User に付与
 - DB: SQLite
 
 ## 画面とルート
 
 | 画面 | URL | ルート名 |
 |------|-----|----------|
-| レシピ一覧 | `/recipes` | `recipes.index` |
-| レシピ作成（AI 下書き含む） | `/recipes/create` | `recipes.create` |
-| レシピ詳細 | `/recipes/{id}` | `recipes.show` |
-| レシピ編集 | `/recipes/{id}/edit` | `recipes.edit` |
-| AI 下書き生成 | `POST /recipes/suggest` | `recipes.suggest` |
+| レシピ一覧 | `/admin/recipes` | `admin.recipes.index` |
+| レシピ作成（AI 下書き含む） | `/admin/recipes/create` | `admin.recipes.create` |
+| レシピ詳細 | `/admin/recipes/{id}` | `admin.recipes.show` |
+| レシピ編集 | `/admin/recipes/{id}/edit` | `admin.recipes.edit` |
+| AI 下書き生成 | `POST /admin/recipes/suggest` | `admin.recipes.suggest` |
 
-`/dashboard` は `/recipes` へリダイレクト。他ユーザーのレシピにアクセスすると 404。
+`/` は `/admin/recipes` へリダイレクト。管理画面は当面、認証なし。
 
 ## ファイル構成
 
@@ -45,11 +45,11 @@ tests/Feature/RecipeTest.php
 
 ## AI 連携の流れ
 
-1. 作成画面でキーワードを入力して送信（`POST /recipes/suggest`）
+1. 作成画面でキーワードを入力して送信（`POST /admin/recipes/suggest`）
 2. `GeminiRecipeService::suggest()` が JSON を返す
    - `GEMINI_MOCK=true`（または API キー未設定）: API を呼ばず、キーワードからダミーの JSON を生成
    - `GEMINI_MOCK=false` かつキーあり: Gemini API を構造化出力（JSON スキーマ指定）で呼ぶ
-3. 結果をセッション（`draft`）に載せて `/recipes/create` へリダイレクトし、フォームに下書きとして反映
+3. 結果をセッション（`draft`）に載せて `/admin/recipes/create` へリダイレクトし、フォームに下書きとして反映
 4. ユーザーが確認・編集して保存（AI の出力は自動保存しない）
 
 失敗時は `keywords` フィールドにエラーを返し、`RecipeController@suggest failed` をログ出力する。
