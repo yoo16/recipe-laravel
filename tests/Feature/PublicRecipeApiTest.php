@@ -35,6 +35,17 @@ class PublicRecipeApiTest extends TestCase
             ->assertJsonMissingPath('data.0.steps');
     }
 
+    public function test_genre_is_exposed_in_index_and_show(): void
+    {
+        $recipe = $this->make(['genre' => '和食']);
+        $this->make(['title' => '未設定']);
+
+        $genres = collect($this->getJson('/api/public/recipes')->json('data'))->pluck('genre', 'title');
+        $this->assertSame('和食', $genres['親子丼']);
+        $this->assertNull($genres['未設定']);
+        $this->getJson("/api/public/recipes/{$recipe->id}")->assertJsonPath('data.genre', '和食');
+    }
+
     public function test_show_returns_ingredients_and_steps(): void
     {
         $recipe = $this->make();

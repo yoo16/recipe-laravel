@@ -16,6 +16,7 @@ class RecipeForm extends Component
         public string $action,
         public string $method = 'POST',
         public Recipe|array|null $recipe = null,
+        public ?string $back = null, // 「戻る」ボタンの遷移先(省略時は非表示)
     ) {}
 
     /** 初期値。優先順位: 直前の入力(old) > $recipe の値 > $default */

@@ -17,6 +17,7 @@ class PublicRecipeResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'description' => $this->description,
+            'genre' => $this->genre?->value,
             'cook_minutes' => $this->cook_minutes,
             'servings' => $this->servings,
             'image_url' => $this->image_path ? Storage::disk('public')->url($this->image_path) : null,

@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Genre;
 use App\Models\Recipe;
 use App\Services\GeminiRecipeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class RecipeController extends Controller
@@ -13,15 +16,13 @@ class RecipeController extends Controller
     public function index()
     {
         return view('admin.recipes.index', [
-            'recipes' => Recipe::latest()->get(['id', 'title', 'description', 'cook_minutes', 'servings']),
+            'recipes' => Recipe::latest()->get(['id', 'title', 'description', 'genre', 'is_published', 'source', 'cook_minutes', 'servings']),
         ]);
     }
 
-    public function create(Request $request)
+    public function create()
     {
-        return view('admin.recipes.create', [
-            'draft' => $request->session()->get('draft'),
-        ]);
+        return view('admin.recipes.create');
     }
 
     public function store(Request $request)
@@ -55,20 +56,36 @@ class RecipeController extends Controller
         return redirect()->route('admin.recipes.index');
     }
 
-    /** キーワードから Gemini でレシピ案を生成し、新規作成フォームへ遷移する。 */
+    /**
+     * キーワードから Gemini でレシピ案を生成し、未公開の「AI 下書き」として保存して編集画面へ遷移する。
+     * 公開(is_published)は管理者が内容を確認して行う。
+     */
     public function suggest(Request $request, GeminiRecipeService $gemini)
     {
         $data = $request->validate(['keywords' => ['required', 'string', 'max:200']]);
 
         try {
             $draft = $gemini->suggest($data['keywords']);
+
+            $recipe = Recipe::create([
+                'title' => Str::limit((string) $draft['title'], 255, ''),
+                'description' => isset($draft['description']) ? Str::limit((string) $draft['description'], 2000, '') : null,
+                'servings' => $draft['servings'] ?? null,
+                'cook_minutes' => $draft['cook_minutes'] ?? null,
+                'ingredients' => collect($draft['ingredients'] ?? [])
+                    ->map(fn ($i) => ['name' => (string) ($i['name'] ?? ''), 'amount' => (string) ($i['amount'] ?? '')])
+                    ->filter(fn ($i) => $i['name'] !== '')->values()->all(),
+                'steps' => collect($draft['steps'] ?? [])->map(fn ($s) => (string) $s)->filter()->values()->all(),
+                'is_published' => false,
+                'source' => Recipe::SOURCE_AI,
+            ]);
         } catch (Throwable $e) {
             Log::error('RecipeController@suggest failed', ['error' => $e->getMessage()]);
 
             return back()->withErrors(['keywords' => 'AI 生成に失敗しました。時間をおいて再度お試しください。']);
         }
 
-        return redirect()->route('admin.recipes.create')->with('draft', $draft);
+        return redirect()->route('admin.recipes.edit', $recipe);
     }
 
     private function validated(Request $request): array
@@ -76,6 +93,7 @@ class RecipeController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'genre' => ['nullable', Rule::enum(Genre::class)],
             'servings' => ['nullable', 'integer', 'min:1', 'max:100'],
             'cook_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
             'ingredients' => ['required', 'array', 'min:1'],

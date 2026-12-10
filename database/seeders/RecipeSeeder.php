@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Genre;
 use App\Models\Recipe;
 use Illuminate\Database\Seeder;
 
@@ -21,6 +22,7 @@ class RecipeSeeder extends Seeder
         return [
             [
                 'title' => 'カレーライス',
+                'genre' => Genre::from('洋食'),
                 'description' => '定番の家庭カレー。一晩置くとさらにおいしい。',
                 'servings' => 4,
                 'cook_minutes' => 40,
@@ -30,6 +32,7 @@ class RecipeSeeder extends Seeder
             ],
             [
                 'title' => '親子丼',
+                'genre' => Genre::from('和食'),
                 'description' => '10分でできる丼ぶりもの。',
                 'servings' => 2,
                 'cook_minutes' => 15,
@@ -39,6 +42,7 @@ class RecipeSeeder extends Seeder
             ],
             [
                 'title' => '豆腐とわかめの味噌汁',
+                'genre' => Genre::from('和食'),
                 'description' => null,
                 'servings' => 2,
                 'cook_minutes' => 10,
@@ -48,6 +52,7 @@ class RecipeSeeder extends Seeder
             ],
             [
                 'title' => '肉じゃが',
+                'genre' => Genre::from('和食'),
                 'description' => 'ほっとする甘辛い煮物。',
                 'servings' => 4,
                 'cook_minutes' => 35,
@@ -57,6 +62,7 @@ class RecipeSeeder extends Seeder
             ],
             [
                 'title' => 'トマトとバジルのパスタ',
+                'genre' => Genre::from('洋食'),
                 'description' => '夏にぴったりの冷製風パスタ。',
                 'servings' => 2,
                 'cook_minutes' => 20,
@@ -66,6 +72,7 @@ class RecipeSeeder extends Seeder
             ],
             [
                 'title' => '試作: 豚の生姜焼き(下書き)',
+                'genre' => Genre::from('和食'),
                 'description' => '分量を調整中。',
                 'servings' => null,
                 'cook_minutes' => null,
@@ -75,6 +82,7 @@ class RecipeSeeder extends Seeder
             ],
             [
                 'title' => '試作: 麻婆豆腐(下書き)',
+                'genre' => Genre::from('中華'),
                 'description' => '辛さを検討中。',
                 'servings' => 3,
                 'cook_minutes' => 25,

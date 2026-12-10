@@ -6,7 +6,7 @@
         </div>
     </x-slot>
 
-    <div class="mx-auto max-w-3xl py-8 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-6xl py-8 sm:px-6 lg:px-8">
         @if ($recipes->isEmpty())
             <p class="text-gray-500">まだレシピがありません。</p>
         @endif
@@ -15,6 +15,7 @@
             @foreach ($recipes as $recipe)
                 <li class="rounded-lg bg-white p-4 shadow-sm">
                     <a href="{{ route('admin.recipes.show', $recipe) }}" class="font-semibold text-gray-800 hover:underline">{{ $recipe->title }}</a>
+                    @include('admin.recipes._badges')
                     @include('admin.recipes._meta')
                     @if ($recipe->description)
                         <p class="mt-1 text-sm text-gray-600">{{ $recipe->description }}</p>

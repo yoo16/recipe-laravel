@@ -3,8 +3,13 @@
         <h2 class="text-xl font-semibold text-gray-800">{{ $recipe->title }}</h2>
     </x-slot>
 
-    <div class="mx-auto max-w-3xl space-y-6 py-8 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-6xl space-y-6 py-8 sm:px-6 lg:px-8">
         <div class="rounded-lg bg-white p-6 shadow-sm">
+            @if ($recipe->image_path)
+                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($recipe->image_path) }}"
+                     alt="{{ $recipe->title }}" class="mb-4 max-h-96 w-full rounded-lg object-cover">
+            @endif
+            <div class="mb-1 flex gap-2">@include('admin.recipes._badges')</div>
             @include('admin.recipes._meta')
             @if ($recipe->description)
                 <p class="mt-2 text-gray-700">{{ $recipe->description }}</p>
