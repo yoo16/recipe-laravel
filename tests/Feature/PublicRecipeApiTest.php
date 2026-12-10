@@ -54,8 +54,8 @@ class PublicRecipeApiTest extends TestCase
 
     public function test_cors_header_for_allowed_origin(): void
     {
-        $this->withHeaders(['Origin' => 'http://localhost:5173'])
+        $this->withHeaders(['Origin' => 'http://localhost:3000'])
             ->getJson('/api/public/recipes')
-            ->assertHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
+            ->assertHeader('Access-Control-Allow-Origin', 'http://localhost:3000');
     }
 }
