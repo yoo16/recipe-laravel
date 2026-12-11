@@ -131,7 +131,7 @@ class RecipeTest extends TestCase
         $this->assertSame([['name' => '米', 'amount' => '1合']], $recipe->ingredients);
         $this->get("/admin/recipes/{$recipe->id}/edit")->assertOk()->assertSee('AI が生成した下書き');
         $this->get('/admin/recipes')->assertSee('AI')->assertSee('未公開');
-        $this->getJson('/api/public/recipes')->assertJsonCount(0, 'data'); // 公開 API には出ない
+        $this->getJson('/api/recipes')->assertJsonCount(0, 'data'); // 公開 API には出ない
     }
 
     public function test_suggest_failure_returns_error(): void

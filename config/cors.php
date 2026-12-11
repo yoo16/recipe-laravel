@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'paths' => ['api/public/*'],
+    'paths' => ['api/*'],
     'allowed_methods' => ['GET', 'OPTIONS'],
     // 例: CORS_ALLOWED_ORIGINS=http://localhost:3000,https://recipe-s01.example.com
     'allowed_origins' => array_filter(explode(',', env('CORS_ALLOWED_ORIGINS', 'http://localhost:3000'))),

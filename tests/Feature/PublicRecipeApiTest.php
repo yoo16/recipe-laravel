@@ -26,7 +26,7 @@ class PublicRecipeApiTest extends TestCase
         $this->make();
         $this->make(['title' => '下書き', 'is_published' => false]);
 
-        $this->getJson('/api/public/recipes')
+        $this->getJson('/api/recipes')
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.title', '親子丼')
@@ -40,17 +40,17 @@ class PublicRecipeApiTest extends TestCase
         $recipe = $this->make(['genre' => '和食']);
         $this->make(['title' => '未設定']);
 
-        $genres = collect($this->getJson('/api/public/recipes')->json('data'))->pluck('genre', 'title');
+        $genres = collect($this->getJson('/api/recipes')->json('data'))->pluck('genre', 'title');
         $this->assertSame('和食', $genres['親子丼']);
         $this->assertNull($genres['未設定']);
-        $this->getJson("/api/public/recipes/{$recipe->id}")->assertJsonPath('data.genre', '和食');
+        $this->getJson("/api/recipes/{$recipe->id}")->assertJsonPath('data.genre', '和食');
     }
 
     public function test_show_returns_ingredients_and_steps(): void
     {
         $recipe = $this->make();
 
-        $this->getJson("/api/public/recipes/{$recipe->id}")
+        $this->getJson("/api/recipes/{$recipe->id}")
             ->assertOk()
             ->assertJsonPath('data.ingredients.0.amount', '2個')
             ->assertJsonPath('data.steps.1', '煮る');
@@ -60,13 +60,13 @@ class PublicRecipeApiTest extends TestCase
     {
         $recipe = $this->make(['is_published' => false]);
 
-        $this->getJson("/api/public/recipes/{$recipe->id}")->assertNotFound();
+        $this->getJson("/api/recipes/{$recipe->id}")->assertNotFound();
     }
 
     public function test_cors_header_for_allowed_origin(): void
     {
         $this->withHeaders(['Origin' => 'http://localhost:3000'])
-            ->getJson('/api/public/recipes')
+            ->getJson('/api/recipes')
             ->assertHeader('Access-Control-Allow-Origin', 'http://localhost:3000');
     }
 }

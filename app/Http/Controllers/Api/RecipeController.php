@@ -7,7 +7,7 @@ use App\Http\Resources\PublicRecipeResource;
 use App\Models\Recipe;
 use Illuminate\Http\Request;
 
-class PublicRecipeController extends Controller
+class RecipeController extends Controller
 {
     /** 公開レシピ一覧。ページ分割せず全件返す(絞り込みは React 側で全体に対して行う)。 */
     public function index()
