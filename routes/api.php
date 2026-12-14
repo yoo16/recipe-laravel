@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AskController;
 use App\Http\Controllers\Api\RecipeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -7,6 +8,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
+
+// AI に質問する(Gemini)
+Route::get('/ask', AskController::class);
 
 // 公開レシピ(認証不要・読み取り専用)
 Route::get('/recipes', [RecipeController::class, 'index']);

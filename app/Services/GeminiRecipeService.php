@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Http;
+use App\Ai\Agents\RecipeSuggester;
 use RuntimeException;
 
 class GeminiRecipeService
@@ -14,49 +14,19 @@ class GeminiRecipeService
      */
     public function suggest(string $keywords): array
     {
-        $key = config('services.gemini.key');
-        if (config('services.gemini.mock') || ! $key) {
+        if (config('services.gemini.mock') || ! config('ai.providers.gemini.key')) {
             return $this->mock($keywords);
         }
 
-        $model = config('services.gemini.model');
-        $prompt = "次のキーワードに合う家庭向けレシピを日本語で1つ提案してください。\nキーワード: {$keywords}";
+        $response = (new RecipeSuggester)->prompt(
+            "キーワード: {$keywords}",
+            provider: 'gemini',
+            model: config('services.gemini.model'),
+        );
 
-        $res = Http::timeout(60)
-            ->withHeaders(['x-goog-api-key' => $key])
-            ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
-                'contents' => [['parts' => [['text' => $prompt]]]],
-                'generationConfig' => [
-                    'responseMimeType' => 'application/json',
-                    'responseSchema' => [
-                        'type' => 'OBJECT',
-                        'properties' => [
-                            'title' => ['type' => 'STRING'],
-                            'description' => ['type' => 'STRING'],
-                            'servings' => ['type' => 'INTEGER'],
-                            'cook_minutes' => ['type' => 'INTEGER'],
-                            'ingredients' => [
-                                'type' => 'ARRAY',
-                                'items' => [
-                                    'type' => 'OBJECT',
-                                    'properties' => [
-                                        'name' => ['type' => 'STRING'],
-                                        'amount' => ['type' => 'STRING'],
-                                    ],
-                                    'required' => ['name', 'amount'],
-                                ],
-                            ],
-                            'steps' => ['type' => 'ARRAY', 'items' => ['type' => 'STRING']],
-                        ],
-                        'required' => ['title', 'description', 'servings', 'cook_minutes', 'ingredients', 'steps'],
-                    ],
-                ],
-            ])->throw();
+        $data = $response->toArray();
 
-        $text = $res->json('candidates.0.content.parts.0.text');
-        $data = is_string($text) ? json_decode($text, true) : null;
-
-        if (! is_array($data) || empty($data['title'])) {
+        if (empty($data['title'])) {
             throw new RuntimeException('Gemini の応答を解釈できませんでした。');
         }
 

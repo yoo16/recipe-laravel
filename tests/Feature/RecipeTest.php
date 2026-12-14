@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Ai\Agents\RecipeSuggester;
 use App\Enums\Genre;
 use App\Models\Recipe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -114,12 +115,10 @@ class RecipeTest extends TestCase
 
     public function test_suggest_saves_unpublished_ai_recipe_and_redirects_to_edit(): void
     {
-        config(['services.gemini.key' => 'test', 'services.gemini.mock' => false]);
+        config(['ai.providers.gemini.key' => 'test', 'services.gemini.mock' => false]);
         $draft = ['title' => 'AI丼', 'description' => 'd', 'servings' => 2, 'cook_minutes' => 10,
             'ingredients' => [['name' => '米', 'amount' => '1合']], 'steps' => ['炊く']];
-        Http::fake(['generativelanguage.googleapis.com/*' => Http::response([
-            'candidates' => [['content' => ['parts' => [['text' => json_encode($draft)]]]]],
-        ])]);
+        RecipeSuggester::fake([$draft]);
 
         $response = $this->post('/admin/recipes/suggest', ['keywords' => '時短']);
 
@@ -136,8 +135,8 @@ class RecipeTest extends TestCase
 
     public function test_suggest_failure_returns_error(): void
     {
-        config(['services.gemini.key' => 'test', 'services.gemini.mock' => false]);
-        Http::fake(['*' => Http::response([], 500)]);
+        config(['ai.providers.gemini.key' => 'test', 'services.gemini.mock' => false]);
+        RecipeSuggester::fake(fn () => throw new \RuntimeException('boom'));
 
         $this
             ->post('/admin/recipes/suggest', ['keywords' => 'x'])
