@@ -24,7 +24,7 @@ class AskController extends Controller
 
         // API キーがないときは、AI を呼ばずに固定の文を返す(モック)
         if (! config('ai.providers.gemini.key')) {
-            return response()->json(['answer' => "（モック）「{$data['q']}」へのダミーの答えです。"]);
+            return response()->json(['answer' => "（モック）「{$data['q']}」へのダミーの答えです。"], options: JSON_UNESCAPED_UNICODE);
         }
 
         try {
@@ -32,12 +32,12 @@ class AskController extends Controller
                 ->prompt($data['q'], provider: 'gemini', model: self::MODEL);
         } catch (ProviderOverloadedException) {
             // Gemini が混み合っている(502・503・504 など)。少し待てば直ることが多い
-            return response()->json(['message' => 'AI が混み合っています。少し待ってから、もう一度お試しください。'], 503);
+            return response()->json(['message' => 'AI が混み合っています。少し待ってから、もう一度お試しください。'], 503, options: JSON_UNESCAPED_UNICODE);
         } catch (RateLimitedException) {
             // 無料枠の回数の上限(429)
-            return response()->json(['message' => 'AI の利用回数の上限に達しました。時間をあけて、もう一度お試しください。'], 429);
+            return response()->json(['message' => 'AI の利用回数の上限に達しました。時間をあけて、もう一度お試しください。'], 429, options: JSON_UNESCAPED_UNICODE);
         }
 
-        return response()->json(['answer' => (string) $response]);
+        return response()->json(['answer' => (string) $response], options: JSON_UNESCAPED_UNICODE);
     }
 }
