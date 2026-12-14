@@ -24,7 +24,10 @@ class AskController extends Controller
 
         // API キーがないときは、AI を呼ばずに固定の文を返す(モック)
         if (! config('ai.providers.gemini.key')) {
-            return response()->json(['answer' => "（モック）「{$data['q']}」へのダミーの答えです。"], options: JSON_UNESCAPED_UNICODE);
+            $answer = "（モック）「{$data['q']}」へのダミーの答えです。";
+            $this->saveAsk($data['q'], $answer);
+
+            return response()->json(['answer' => $answer], options: JSON_UNESCAPED_UNICODE);
         }
 
         try {
@@ -38,6 +41,31 @@ class AskController extends Controller
             return response()->json(['message' => 'AI の利用回数の上限に達しました。時間をあけて、もう一度お試しください。'], 429, options: JSON_UNESCAPED_UNICODE);
         }
 
-        return response()->json(['answer' => (string) $response], options: JSON_UNESCAPED_UNICODE);
+        $answer = (string) $response;
+        $this->saveAsk($data['q'], $answer);
+
+        return response()->json(['answer' => $answer], options: JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * 質問と答えを storage/app/asks.json に追記する。
+     */
+    private function saveAsk(string $question, string $answer): void
+    {
+        // storage/app/asks.json のパスを取得
+        $file = storage_path('app/asks.json');
+
+        // 既存の履歴を読む(ファイルがなければ空の配列)
+        $asks = file_exists($file) ? json_decode(file_get_contents($file), true) : [];
+
+        // 新しい質問と答えを配列に追加
+        $asks[] = [
+            'question' => $question,
+            'answer' => $answer,
+            'asked_at' => now()->toDateTimeString(),
+        ];
+
+        // 配列を JSON に変換してファイルに書き込む
+        file_put_contents($file, json_encode($asks, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
     }
 }
